@@ -306,7 +306,7 @@ shows.
 | High-pass        | `.hpf(hz, resonance, envelope)`, `.hpq(resonance)`, `.hpenv(octaves)`, `.hpattack`, `.hpdecay`, `.hpsustain`, `.hprelease`                                                               |
 | Band-pass        | `.bpf(hz, narrowness, envelope)`, `.bpq(narrowness)`, `.bpenv(octaves)`, `.bpattack`, `.bpdecay`, `.bpsustain`, `.bprelease`                                                             |
 | Filter character | `.ftype("ladder")`, `.drive(amount)`, `.fanchor(amount)`, `.vowel("a")`, `.djf(amount)`                                                                                                  |
-| Shaping          | `.shape(amount, level)`, `.distort(amount, level, "curve")`, `.crush(bits)`, `.coarse(factor)`, `.triode(amount)`, `.krush(amount)`, `.kcutoff(hz)`                                      |
+| Shaping          | `.kickdrive("flavor", amount)`, `.shape(amount, level)`, `.distort(amount, level, "curve")`, `.crush(bits)`, `.coarse(factor)`, `.triode(amount)`, `.krush(amount)`, `.kcutoff(hz)`      |
 | Modulation       | `.tremolo(hz, depth, skew, phase)`, `.tremolosync(rounds)`, `.tremolodepth(depth)`, `.phaser(hz, depth, center, sweep)`, `.phaserdepth`, `.phasercenter`, `.phasersweep`, `.chorus(mix)` |
 | Samples          | `.begin(position)`, `.end(position)`, `.loop(1)`, `.loopBegin(position)`, `.loopEnd(position)`, `.cut(group)`                                                                            |
 | Space            | `.pan(position)` (0 left, 1 right), `.bus(number)`, `.dry(level)`                                                                                                                        |
@@ -448,6 +448,25 @@ items stay aligned to song bars, and notes and echoes ring through a break. Seve
 can share windows through a constant: `const groove = "2-8 10-16"`. A later `.during()`
 replaces an earlier one. For a section that plays something else, write another part with
 its own `.during()` and `stack()` the two.
+
+### Kick distortion
+
+Use `part.kickdrive("krach" | "zaag" | "uptempo", amount)` on a kick, a synth tail, or
+another sound. Amount runs from 0 to 1 and defaults to 1; zero clears the stages set by
+the recipe. It changes the waveshaping, not the oscillator, pitch envelope, rhythm, or
+track gain. More drive is still louder on some sources: start with a low `.gain()` and
+keep a clean sub or transient on a separate layer if you want to preserve it.
+
+| Flavor    | Sound                                                                      |
+| --------- | -------------------------------------------------------------------------- |
+| `krach`   | Asymmetric diode shaping into filtered crunch, for a brittle, broken edge. |
+| `zaag`    | Sine folding for moving, saw-like harmonics on a long pitched tail.        |
+| `uptempo` | Hard clipping with less filtered grit, for a compact, dense kick.          |
+
+The recipes compile to ordinary Score v2 controls. Later calls such as
+`.distort(3, 0.6, "hard")` can override individual stages. Filters and all other part
+settings still follow their normal engine order. Try **Relay Teeth**, **Glass Centipede**,
+and **Overspeed Circuit** in the example picker for three complete arrangements.
 
 ### Ducking
 

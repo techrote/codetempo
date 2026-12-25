@@ -120,6 +120,13 @@ rootNotes | (octave) | Plays only the bass note of each chord of chord(), in thi
 `,
   ],
   [
+    "Distortion",
+    "method",
+    `
+kickdrive | ("krach" / "zaag" / "uptempo", amount) | Kick distortion recipe: gritty diode, buzzy sine folding, or dense hard clipping. Amount 0–1 (default 1); 0 clears the preset stages. Does not change pitch, envelope or track gain.
+`,
+  ],
+  [
     "Dynamics",
     "method",
     `
