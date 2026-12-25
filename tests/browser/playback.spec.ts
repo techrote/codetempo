@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
   code,
+  clickRuler,
   meterAudio,
   open,
   peak,
