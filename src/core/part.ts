@@ -39,6 +39,39 @@ import {
   type VoicingName,
 } from "./theory.ts";
 
+/** Kick-focused presets for the engine's existing waveshaping stages. */
+const KICK_DRIVES = {
+  krach: {
+    shape: 0.42,
+    drive: 8,
+    curve: "diode",
+    level: 0.76,
+    triode: 0.19,
+    grit: 0.36,
+    cutoff: 2950,
+  },
+  zaag: {
+    shape: 0.2,
+    drive: 10,
+    curve: "sinefold",
+    level: 0.55,
+    triode: 0,
+    grit: 0,
+    cutoff: 5400,
+  },
+  uptempo: {
+    shape: 0.31,
+    drive: 5.25,
+    curve: "hard",
+    level: 0.64,
+    triode: 0.12,
+    grit: 0,
+    cutoff: 4800,
+  },
+} as const;
+
+export type KickDrive = keyof typeof KICK_DRIVES;
+
 /** What a setting takes: a number, a notation string, a signal, or a list of numbers. */
 export type Value =
   number | string | boolean | Notation | Signal | readonly number[];
@@ -489,6 +522,28 @@ export class Part {
         duckedby: { kind: "fixed", value: by },
       },
     }));
+  }
+  /**
+   * Replaces the waveshaping stages with a kick-focused recipe. Leaves the source,
+   * pitch, envelopes, filters and gain alone, so it can also treat samples and bass.
+   */
+  kickdrive(flavor: KickDrive, amount = 1): Part {
+    if (!Object.hasOwn(KICK_DRIVES, flavor))
+      throw new Error('kickdrive() takes "krach", "zaag" or "uptempo".');
+    bounded(amount, 0, 1, "kickdrive() amount");
+    const preset = KICK_DRIVES[flavor];
+    // Scale the drive, not the track gain. Zero clears these stages and leaves
+    // other effects alone, including rate/bit reduction outside the recipe.
+    return this.set({
+      shape: preset.shape * amount,
+      shapevol: 1,
+      distort: preset.drive * amount,
+      distorttype: preset.curve,
+      distortvol: 1 + (preset.level - 1) * amount,
+      triode: preset.triode * amount,
+      krush: preset.grit * amount,
+      kcutoff: preset.cutoff,
+    });
   }
   /** Sets score parameters by name: `.set({ squiz: 2, vowel: "a" })`. */
   set(parameters: Readonly<Record<string, Value>>): Part {

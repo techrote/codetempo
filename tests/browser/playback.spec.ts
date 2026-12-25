@@ -233,3 +233,23 @@ test("errors name their line; warnings show in the status line", async ({
   await page.locator("#stop").click();
   expect(errors).toEqual([]);
 });
+
+test("opens a kickdrive arrangement from Compositions and plays its drop", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  await open(page, errors);
+  await page.locator("#open-library").click();
+  const picker = page.locator("#library");
+  await expect(picker.getByText("Relay Teeth")).toBeVisible();
+  await expect(picker.getByText("Overspeed Circuit")).toBeVisible();
+  await picker.getByText("Glass Centipede", { exact: true }).click();
+  await expect(picker).not.toBeVisible();
+  await expect.poll(() => code(page)).toContain('.kickdrive("zaag"');
+  await ready(page);
+  await playing(page);
+  await clickRuler(page, 0.3); // First drop, not the intro.
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.05);
+  await expect(page.locator("#status")).toHaveText(/^Playing\./);
+  expect(errors).toEqual([]);
+});

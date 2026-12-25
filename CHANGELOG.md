@@ -12,6 +12,10 @@ renamed parameter in `.set()`.
 
 ### Added
 
+- **Kick distortion recipes.** `.kickdrive("krach" | "zaag" | "uptempo", amount)`
+  combines existing waveshapers without changing the score format. Three original
+  uptempo examples demonstrate split transients, pitched tails, and kick switches.
+
 - **AIFF samples.** `samples()` can load AIFF and AIFF-C files (integer PCM, `sowt` and
   float), decoded by Walzer itself, so they play in every browser and in `npm run render`.
 - **The engine is on crates.io as [`walzer`](https://crates.io/crates/walzer).** The Rust

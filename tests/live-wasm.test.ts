@@ -117,3 +117,52 @@ test("a track trim in the WASM build scales the track at once, as a fader would"
   assert.ok(Math.abs(level(0.5) / full - 0.5) < 0.02);
   assert.equal(level(0), 0);
 });
+
+test("kickdrive recipes make distinct audio through the shipped renderer", async () => {
+  const base =
+    'note("f1").sound("sine").adsr(.003,.4,.18,.04).penv(22).pdecay(.04).gain(.45)';
+  const renderKick = async (effect: string) => {
+    const { score, samples } = await prepared(
+      songCode(`kick: ${base}${effect}`, "bars: 1, bpm: 220"),
+    );
+    const e = await engine();
+    const sr = 24000;
+    const handle = loadWasmScore(
+      e,
+      new TextEncoder().encode(JSON.stringify(score)),
+      samples,
+      sr,
+    );
+    const frames = 8192;
+    const out = new Float32Array(frames * 2);
+    render(e, handle, frames, out);
+    e.music_destroy(handle);
+    let peak = 0;
+    for (const v of out) {
+      assert.ok(Number.isFinite(v));
+      peak = Math.max(peak, Math.abs(v));
+    }
+    assert.ok(peak > 0.025 && peak < 0.99, `sane peak: ${peak}`);
+    return out;
+  };
+  const dry = await renderKick("");
+  assert.deepEqual(await renderKick('.kickdrive("zaag", 0)'), dry);
+  const modes = await Promise.all(
+    ["krach", "zaag", "uptempo"].map((mode) =>
+      renderKick(`.kickdrive("${mode}", .92)`),
+    ),
+  );
+  const versions = [dry, ...modes];
+  for (const [i, a] of versions.entries()) {
+    for (const [j, b] of versions.entries()) {
+      if (j <= i) continue;
+      const rmsError = Math.sqrt(
+        a.reduce((sum, x, k) => sum + (x - b[k]!) ** 2, 0) / a.length,
+      );
+      assert.ok(
+        rmsError > 0.015,
+        `versions ${i}/${j} are not materially different: ${rmsError}`,
+      );
+    }
+  }
+});

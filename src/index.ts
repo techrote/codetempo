@@ -15,6 +15,7 @@ export {
   expand,
   type ExpandContext,
   type PartNote,
+  type KickDrive,
   type Value,
 } from "./core/part.ts";
 export { Signal } from "./core/signal.ts";

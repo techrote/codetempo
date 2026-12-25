@@ -140,3 +140,34 @@ test("every method of a part sets parameters the compiler knows", () => {
   for (const name of KNOWN_CONTROLS)
     assert.ok(name.length > 1, `"${name}" is a one-letter parameter`);
 });
+
+test("kickdrive uses Score v2 controls without changing pitch or track gain", () => {
+  const scoreOf = (effect: string) =>
+    compile(songCode(`kick: note("f1").gain(.47)${effect}`)).score;
+  const dry = scoreOf("").events[0]!;
+  for (const [mode, curve] of [
+    ["krach", "diode"],
+    ["zaag", "sinefold"],
+    ["uptempo", "hard"],
+  ]) {
+    const score = scoreOf(`.kickdrive("${mode}", .8)`);
+    const [event] = score.events;
+    assert.deepEqual(validateScore(score), []);
+    assert.equal(event!.p?.distorttype, curve);
+    assert.equal(event!.p?.gain, dry.p?.gain);
+    assert.deepEqual({ ...event, p: undefined }, { ...dry, p: undefined });
+  }
+  assert.equal(
+    scoreOf('.kickdrive("zaag").distort(2, .5, "soft")').events[0]?.p
+      ?.distorttype,
+    "soft",
+  );
+  assert.throws(
+    () => scoreOf('.kickdrive("bad")'),
+    /takes "krach", "zaag" or "uptempo"/,
+  );
+  assert.throws(
+    () => scoreOf('.kickdrive("krach", 1.1)'),
+    /must be between 0 and 1/,
+  );
+});
