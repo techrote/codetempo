@@ -146,7 +146,11 @@ test("kickdrive recipes make distinct audio through the shipped renderer", async
     return out;
   };
   const dry = await renderKick("");
-  assert.deepEqual(await renderKick('.kickdrive("zaag", 0)'), dry);
+  for (const mode of ["krach", "zaag", "uptempo"]) {
+    assert.deepEqual(await renderKick(`.kickdrive("${mode}", 0)`), dry, mode);
+    await renderKick(`.kickdrive("${mode}", .5)`);
+    await renderKick(`.kickdrive("${mode}", 1)`);
+  }
   const modes = await Promise.all(
     ["krach", "zaag", "uptempo"].map((mode) =>
       renderKick(`.kickdrive("${mode}", .92)`),
