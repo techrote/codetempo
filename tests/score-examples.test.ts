@@ -17,6 +17,9 @@ const EXPECTED: Record<
   string,
   { bars: number; bpm: number; events: [number, number]; once?: true }
 > = {
+  "glass-centipede.music.js": { bars: 24, bpm: 210, events: [330, 400] },
+  "overspeed-circuit.music.js": { bars: 24, bpm: 220, events: [365, 450] },
+  "relay-teeth.music.js": { bars: 20, bpm: 205, events: [310, 380] },
   "dahoam-fable.music.js": { bars: 16, bpm: 108, events: [540, 820] },
   "dahoam-astra.music.js": { bars: 16, bpm: 108, events: [290, 440] },
   "dahoam-neon.music.js": { bars: 16, bpm: 106, events: [570, 870] },

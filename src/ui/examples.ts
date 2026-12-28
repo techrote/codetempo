@@ -76,6 +76,24 @@ const known: Record<
       astra: "A bell call in the snow.",
     },
   },
+  "relay-teeth": {
+    kind: "Krach · 205 BPM",
+    text: "Broken diode kicks trade blows with clipped metal stabs.",
+    color: "#ff8264",
+    notes: {},
+  },
+  "glass-centipede": {
+    kind: "Zaag · 210 BPM",
+    text: "Long folded tails carry the bass line through two drops.",
+    color: "#c1a4ff",
+    notes: {},
+  },
+  "overspeed-circuit": {
+    kind: "Uptempo · 220 BPM",
+    text: "Short, hard kicks switch rhythm and distortion mid-drop.",
+    color: "#d4f66b",
+    notes: {},
+  },
   dahoam: {
     kind: "Hometown theme",
     text: "Marimba and flute, back home.",
