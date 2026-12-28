@@ -170,15 +170,10 @@ test("kickdrive uses Score v2 controls without changing pitch or track gain", ()
     assert.deepEqual(scoreOf(prior + preset), scoreOf(preset), mode);
     assert.deepEqual(scoreOf(prior + zero), scoreOf(zero), mode);
     assert.deepEqual(scoreOf(preset + preset), scoreOf(preset), mode);
-    assert.deepEqual(
-      scoreOf('.kickdrive("krach")' + preset),
-      scoreOf(preset),
-      mode,
-    );
-    assert.equal(
-      scoreOf(preset + ".kcutoff(800)").events[0]?.p?.kcutoff,
-      800,
-    );
+    const switched = scoreOf('.kickdrive("krach")' + preset);
+    assert.deepEqual(switched, scoreOf(preset), mode);
+    const overridden = scoreOf(preset + ".kcutoff(800)").events[0];
+    assert.equal(overridden?.p?.kcutoff, 800);
   }
   assert.throws(
     () => scoreOf('.kickdrive("bad")'),
