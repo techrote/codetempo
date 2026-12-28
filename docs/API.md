@@ -453,7 +453,10 @@ its own `.during()` and `stack()` the two.
 
 Use `part.kickdrive("krach" | "zaag" | "uptempo", amount)` on a kick, a synth tail, or
 another sound. Amount runs from 0 to 1 and defaults to 1; zero clears the stages set by
-the recipe. It changes the waveshaping, not the oscillator, pitch envelope, rhythm, or
+the recipe. This is a replacement preset, not a wet/dry blend: it overwrites earlier
+`.shape()`, `.distort()`, `.triode()`, `.krush()` and `.kcutoff()` settings, even at
+zero. Apply individual overrides after the preset. It changes the waveshaping, not
+the oscillator, pitch envelope, rhythm, or
 track gain. More drive is still louder on some sources: start with a low `.gain()` and
 keep a clean sub or transient on a separate layer if you want to preserve it.
 
