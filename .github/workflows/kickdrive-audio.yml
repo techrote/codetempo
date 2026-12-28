@@ -1,0 +1,73 @@
+name: Kickdrive audio evidence
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/kickdrive-audio.yml'
+      - 'src/core/part.ts'
+      - 'examples/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Render original compositions and isolated comparisons
+        run: |
+          for song in relay-teeth glass-centipede overspeed-circuit; do
+            npm run render -- "examples/$song.music.js" --wasm --loops=2
+          done
+          for mode in dry krach zaag uptempo; do
+            effect=""
+            if [ "$mode" != dry ]; then effect=".kickdrive(\"$mode\", .92)"; fi
+            printf 'import { note, song } from "walzerjs";\nexport default song({title:"Kick comparison", bpm:220, bars:2, seed:42}, {kick:note("f1*4").sound("sine").adsr(.003,.4,.18,.04).penv(22).pdecay(.04).gain(.45)%s});\n' "$effect" > "kick-$mode.music.js"
+            npm run render -- "kick-$mode.music.js" --wasm --tail=0
+          done
+      - name: Measure and match comparison RMS
+        run: |
+          python -m pip install numpy scipy
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          from scipy.io import wavfile
+          results = {}
+          signals = {}
+          for p in sorted(Path("artifacts").glob("*.wav")):
+              sr, raw = wavfile.read(p)
+              x = raw.astype(np.float64)
+              if np.issubdtype(raw.dtype, np.integer):
+                  x /= max(abs(np.iinfo(raw.dtype).min), np.iinfo(raw.dtype).max)
+              assert np.isfinite(x).all()
+              peak = float(np.max(np.abs(x)))
+              rms = float(np.sqrt(np.mean(x*x)))
+              assert 0 < rms and peak < 1
+              spec = np.abs(np.fft.rfft(x, axis=0))**2
+              if spec.ndim > 1:
+                  spec = spec.sum(axis=1)
+              freq = np.fft.rfftfreq(len(x), 1/sr)
+              total = spec.sum()
+              results[p.name] = dict(sample_rate=sr, seconds=len(x)/sr, peak=peak, rms=rms, spectral_centroid_hz=float((freq*spec).sum()/total), energy_below_120hz=float(spec[freq<120].sum()/total))
+              if p.name.startswith("kick-"):
+                  signals[p.name] = (sr, x, rms, peak)
+          assert len(signals) == 4
+          target = min(min(v[2] for v in signals.values()), min(.95*v[2]/v[3] for v in signals.values()))
+          for name,(sr,x,rms,peak) in signals.items():
+              wavfile.write(Path("artifacts")/("matched-"+name), sr, (x*target/rms).astype(np.float32))
+          Path("artifacts/metrics.json").write_text(json.dumps(dict(rms_match_target=target, files=results), indent=2))
+          print(json.dumps(results, indent=2))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kickdrive-audio-evidence
+          path: |
+            artifacts/*.wav
+            artifacts/metrics.json
+          if-no-files-found: error
